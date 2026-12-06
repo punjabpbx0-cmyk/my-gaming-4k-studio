@@ -1,1 +1,234 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY GAMING 4K STUDIO</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#080b14;color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:20px 5%;display:flex;
+  justify-content:space-between;align-items:center;
+  background:#101625;border-bottom:1px solid #242d42;
+}
+.logo{font-size:21px;font-weight:900;color:#8b7bff}
+.logo span{color:#fff}
+.status{color:#48e5a1;font-size:12px}
+.container{max-width:1050px;margin:auto;padding:25px 16px}
+.hero{text-align:center;padding:25px 5px}
+.hero h1{font-size:30px;margin-bottom:10px}
+.hero h1 span{color:#9384ff}
+.hero p{color:#9ba8bd;font-size:14px}
+.card{
+ background:#111827;border:1px solid #27324a;
+ border-radius:15px;padding:20px;margin-bottom:20px;
+}
+h2{font-size:18px;margin-bottom:15px}
+input[type=text]{
+ width:100%;padding:15px;background:#080d19;
+ border:1px solid #34415b;border-radius:9px;
+ color:white;font-size:14px;outline:none;
+}
+button{
+ border:0;border-radius:9px;padding:13px 19px;
+ background:linear-gradient(100deg,#7359ff,#a24cff);
+ color:white;font-weight:bold;cursor:pointer;
+}
+.full{width:100%;margin-top:12px}
+.player{
+ width:100%;aspect-ratio:16/9;background:#05070d;
+ border-radius:10px;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+ color:#8390a7;text-align:center;
+}
+.player iframe,.player video{
+ width:100%;height:100%;border:0;
+}
+.upload{
+ border:2px dashed #394766;padding:25px;
+ border-radius:12px;text-align:center;
+ cursor:pointer;color:#b5bfd2;
+}
+.upload input{max-width:100%;margin-top:12px}
+.quality{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.q{
+ background:#0a1020;border:2px solid #293651;
+ border-radius:12px;padding:18px;text-align:center;
+ cursor:pointer;
+}
+.q.active{border-color:#927bff;background:#211a3d}
+.q strong{display:block;font-size:24px;margin-bottom:6px}
+.q small{color:#9daac0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:12px;color:#9ba8bd;line-height:1.6;margin-top:12px}
+#message{font-size:13px;color:#72e5b2;margin-top:12px}
+footer{text-align:center;padding:25px;color:#758198;font-size:12px}
+@media(max-width:500px){
+ .hero h1{font-size:25px}
+ .card{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">MY <span>GAMING</span> STUDIO</div>
+ <div class="status">● ONLINE</div>
+</header>
+
+<div class="container">
+
+<section class="hero">
+ <h1>GAMING VIDEO <span>STUDIO</span></h1>
+ <p>Watch • Enhance • Subtitles • Export</p>
+</section>
+
+<div class="card">
+ <h2>▶ YouTube Video Player</h2>
+ <input type="text" id="ytlink"
+ placeholder="Paste YouTube video link here">
+ <button class="full" onclick="loadYoutube()">LOAD YOUTUBE VIDEO</button>
+ <div class="player" id="youtubePlayer" style="margin-top:16px">
+  <div>▶<br><br>Your YouTube video will appear here</div>
+ </div>
+ <p class="note">YouTube videos play through the official embedded player.</p>
+</div>
+
+<div class="card">
+ <h2>📁 Upload Your Video</h2>
+ <label class="upload">
+  <div>⬆️ Choose your video file</div>
+  <input type="file" id="videoFile" accept="video/*" onchange="previewVideo()">
+ </label>
+ <div class="player" id="localPlayer" style="margin-top:15px">
+  Video preview will appear here
+ </div>
+ <p id="fileInfo" class="note">No video selected</p>
+</div>
+
+<div class="card">
+ <h2>✨ Select Video Quality</h2>
+ <div class="quality">
+  <div class="q active" onclick="selectQuality('180p',this)">
+   <strong>180p</strong><small>Low Resolution</small>
+  </div>
+  <div class="q" onclick="selectQuality('1440p',this)">
+   <strong>1440p</strong><small>2K Ultra HD</small>
+  </div>
+ </div>
+ <p class="note">Choose your preferred output resolution.</p>
+</div>
+
+<div class="card">
+ <h2>💬 Subtitles Studio</h2>
+ <label class="upload">
+  Upload subtitle file (.srt or .vtt)
+  <input type="file" id="subtitleFile" accept=".srt,.vtt">
+ </label>
+ <p class="note">Subtitle file selection is available. Automatic AI subtitle generation will be added with the processing backend.</p>
+</div>
+
+<div class="card">
+ <h2>🚀 Export Studio</h2>
+ <div class="actions">
+  <button onclick="showQuality()">CHECK QUALITY</button>
+  <button onclick="exportVideo()">EXPORT VIDEO</button>
+ </div>
+ <p id="message"></p>
+ <p class="note">
+  Actual video enhancement, encoding and downloadable export
+  require the processing server. Selecting a resolution alone
+  does not increase video quality.
+ </p>
+</div>
+
+</div>
+
+<footer>
+ MY GAMING 4K STUDIO © 2026<br>
+ Professional Gaming Video Platform
+</footer>
+
+<script>
+let selectedQuality="180p";
+let videoURL=null;
+
+function getYouTubeID(url){
+ try{
+  let u=new URL(url);
+  if(u.hostname.includes("youtu.be"))
+    return u.pathname.slice(1);
+  if(u.hostname.includes("youtube.com")){
+    if(u.pathname==="/watch")return u.searchParams.get("v");
+    if(u.pathname.startsWith("/shorts/"))
+      return u.pathname.split("/")[2];
+    if(u.pathname.startsWith("/embed/"))
+      return u.pathname.split("/")[2];
+  }
+ }catch(e){}
+ return null;
+}
+
+function loadYoutube(){
+ let url=document.getElementById("ytlink").value.trim();
+ let id=getYouTubeID(url);
+ if(!id){
+  alert("Please enter a valid YouTube link");
+  return;
+ }
+ document.getElementById("youtubePlayer").innerHTML=
+ '<iframe src="https://www.youtube.com/embed/'+
+ encodeURIComponent(id)+
+ '" allowfullscreen allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe>';
+}
+
+function previewVideo(){
+ let file=document.getElementById("videoFile").files[0];
+ if(!file)return;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ let player=document.getElementById("localPlayer");
+ player.innerHTML="";
+ let video=document.createElement("video");
+ video.src=videoURL;
+ video.controls=true;
+ video.playsInline=true;
+ player.appendChild(video);
+ document.getElementById("fileInfo").textContent=
+ file.name+" • "+(file.size/1024/1024).toFixed(2)+" MB";
+}
+
+function selectQuality(q,element){
+ selectedQuality=q;
+ document.querySelectorAll(".q").forEach(x=>x.classList.remove("active"));
+ element.classList.add("active");
+ document.getElementById("message").textContent=
+ "Selected quality: "+q;
+}
+
+function showQuality(){
+ document.getElementById("message").textContent=
+ "Your selected output quality is "+selectedQuality;
+}
+
+function exportVideo(){
+ let file=document.getElementById("videoFile").files[0];
+ if(!file){
+  alert("Please upload your own video first.");
+  return;
+ }
+ document.getElementById("message").textContent=
+ "Video selected. "+selectedQuality+
+ " export will be available after connecting the processing server.";
+}
+</script>
+</body>
+   </html>
+
